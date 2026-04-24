@@ -36,7 +36,7 @@ namespace OpenTap.Plugins.Ssh
                     .Concat(DutSettings.Current.OfType<SshResource>()));
             }
         }
-        
+
         private SshResource BackingResource;
 
         [Display("Connection", "Use SSH session defined by this Instrument, DUT or Parent step.")]
@@ -67,20 +67,20 @@ namespace OpenTap.Plugins.Ssh
         #region Settings
         public string Command { get; set; } = "pwd";
 
-        [Display("Add To Log", Group: "Response", Collapsed: true, Order:0)]
+        [Display("Add To Log", Group: "Response", Collapsed: true, Order: 0)]
         public bool AddToLog { get; set; } = true;
-        [Display("Output Response", "Sets if the output of the ssh command should be saved as an output.", Group: "Response", Collapsed: true, Order:0)]
+        [Display("Output Response", "Sets if the output of the ssh command should be saved as an output.", Group: "Response", Collapsed: true, Order: 0)]
         public bool OutputResponse { get; set; }
 
         [Output]
         [Browsable(true)]
         [EnabledIf(nameof(OutputResponse), HideIfDisabled = true)]
-        [Display("Response", Description:"The standard output (stdout) of the executed program.", Group: "Response", Collapsed: true, Order:1)]
+        [Display("Response", Description: "The standard output (stdout) of the executed program.", Group: "Response", Collapsed: true, Order: 1)]
         public string Response { get; private set; }
 
         [Output]
         [Browsable(true)]
-        [Display("Exit Code", Description:"The exit code of the command.", Group: "Response", Collapsed: true, Order:1)]
+        [Display("Exit Code", Description: "The exit code of the command.", Group: "Response", Collapsed: true, Order: 1)]
         public int ExitCode { get; private set; }
 
         [Display("Enabled", Group: "Timeout")]
@@ -90,8 +90,11 @@ namespace OpenTap.Plugins.Ssh
         [EnabledIf(nameof(TimeoutEnabled), HideIfDisabled = true)]
         public double Timeout { get; set; } = 5.0;
 
-        [Display("Check Exit Code", Description: "Sets the test step verdict based on the exit code. Exit code 0 will cause the step to pass, all other exit codes will cause it to fail.", Group: "Response", Collapsed: true, Order:0)]
+        [Display("Check Exit Code", Description: "Sets the test step verdict by comparing the exit code to the expected exit code. If they are equal, the step will pass, otherwise it will fail.", Group: "Response", Collapsed: true, Order: 0)]
         public bool CheckExitCode { get; set; }
+        [EnabledIf(nameof(CheckExitCode), HideIfDisabled = true)]
+        [Display("Expected Exit Code", "The process must return with this exit code for the test step to pass.", Group: "Response", Collapsed: true, Order: 2)]
+        public int ExpectedExitCode { get; set; } = 0;
         #endregion
 
         public SshCommandStep()
@@ -111,7 +114,7 @@ namespace OpenTap.Plugins.Ssh
             {
                 Response = command.Result.TrimEnd('\n');
             }
-            if(command.ExitStatus == 0)
+            if (command.ExitStatus == ExpectedExitCode)
             {
                 if (AddToLog)
                 {
@@ -128,7 +131,7 @@ namespace OpenTap.Plugins.Ssh
             }
             if (CheckExitCode)
             {
-                if (ExitCode == 0)
+                if (ExitCode == ExpectedExitCode)
                 {
                     UpgradeVerdict(Verdict.Pass);
                 }
