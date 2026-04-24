@@ -117,7 +117,7 @@ namespace OpenTap.Plugins.Ssh
             else
                 command.Execute();
 
-            ExitCode = command.ExitStatus;
+            ExitCode = (int)command.ExitStatus;
             if (CheckExitCode)
             {
                 if (ExitCode == ExpectedExitCode)
