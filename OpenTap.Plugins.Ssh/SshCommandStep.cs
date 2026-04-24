@@ -69,18 +69,25 @@ namespace OpenTap.Plugins.Ssh
 
         [Display("Add To Log", Group: "Response", Collapsed: true, Order: 0)]
         public bool AddToLog { get; set; } = true;
-        [Display("Output Response", "Sets if the output of the ssh command should be saved as an output.", Group: "Response", Collapsed: true, Order: 0)]
+
+        [Display("Check Exit Code", Description: "Sets the test step verdict by comparing the exit code to the expected exit code. If they are equal, the step will pass, otherwise it will fail.", Group: "Response", Collapsed: true, Order: 0)]
+        public bool CheckExitCode { get; set; }
+        [EnabledIf(nameof(CheckExitCode), HideIfDisabled = true)]
+        [Display("Expected Exit Code", "The process must return with this exit code for the test step to pass.", Group: "Response", Collapsed: true, Order: 2)]
+        public int ExpectedExitCode { get; set; } = 0;
+
+        [Display("Output Response", "Sets if the output of the ssh command should be saved as an output.", Group: "Response", Collapsed: true, Order: 3)]
         public bool OutputResponse { get; set; }
 
         [Output]
         [Browsable(true)]
         [EnabledIf(nameof(OutputResponse), HideIfDisabled = true)]
-        [Display("Response", Description: "The standard output (stdout) of the executed program.", Group: "Response", Collapsed: true, Order: 1)]
+        [Display("Response", Description: "The standard output (stdout) of the executed program.", Group: "Response", Collapsed: true, Order: 4)]
         public string Response { get; private set; }
 
         [Output]
         [Browsable(true)]
-        [Display("Exit Code", Description: "The exit code of the command.", Group: "Response", Collapsed: true, Order: 1)]
+        [Display("Exit Code", Description: "The exit code of the command.", Group: "Response", Collapsed: true, Order: 5)]
         public int ExitCode { get; private set; }
 
         [Display("Enabled", Group: "Timeout")]
@@ -89,12 +96,6 @@ namespace OpenTap.Plugins.Ssh
         [Unit("s")]
         [EnabledIf(nameof(TimeoutEnabled), HideIfDisabled = true)]
         public double Timeout { get; set; } = 5.0;
-
-        [Display("Check Exit Code", Description: "Sets the test step verdict by comparing the exit code to the expected exit code. If they are equal, the step will pass, otherwise it will fail.", Group: "Response", Collapsed: true, Order: 0)]
-        public bool CheckExitCode { get; set; }
-        [EnabledIf(nameof(CheckExitCode), HideIfDisabled = true)]
-        [Display("Expected Exit Code", "The process must return with this exit code for the test step to pass.", Group: "Response", Collapsed: true, Order: 2)]
-        public int ExpectedExitCode { get; set; } = 0;
         #endregion
 
         public SshCommandStep()
